@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardio AI - Complete Interactive Beta Testing Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #0066FF;
+            --accent: #00D9FF;
+            --success: #00C853;
+            --warning: #FFB300;
+            --error: #FF1744;
+            --info: #00B0FF;
+            --bg-dark: #0A0E27;
+            --bg-card: #11152E;
+            --bg-elevated: #1A1F3A;
+            --bg-hover: #232947;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B4B9D6;
+            --text-muted: #6B7199;
+            --border: #1E2442;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 10% 10%, rgba(0, 102, 255, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at 90% 90%, rgba(0, 217, 255, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 0.9; }
+        }
+
+        /* Top Header */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: rgba(17, 21, 46, 0.98);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 8px 24px rgba(0, 102, 255, 0.4);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo-text h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .header-spacer { flex: 1; }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--error);
+            box-shadow: 0 0 12px var(--error);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 70px;
+            width: var(--sidebar-width);
+            height: calc(100vh - 70px);
+            background: rgba(17, 21, 46, 0.98);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            z-index: 900;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: var(--bg-card); }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        .sidebar::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        .sidebar-section {
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 12px;
+            padding: 0 12px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 4px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, rgba(0, 102, 255, 0.2), rgba(0, 217, 255, 0.1));
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .menu-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 0 3px 3px 0;
+        }
+
+        .menu-icon {
+            font-size: 1.3rem;
+            width: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-label { flex: 1; }
+
+        .menu-badge {
+            background: var(--error);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .menu-badge.info { background: var(--info); }
+        .menu-badge.success { background: var(--success); }
+        .menu-badge.warning { background: var(--warning); }
+
+        .submenu {
+            margin-left: 36px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .menu-item.expanded .submenu { display: block; }
+
+        .submenu-item {
+            padding: 10px 16px;
+            margin-bottom: 2px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .submenu-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .submenu-item.active {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .expand-arrow {
+            font-size: 0.8rem;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item.expanded .expand-arrow { transform: rotate(90deg); }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: 70px;
+            padding: 40px;
+            position: relative;
+            z-index: 1;
+            min-height: calc(100vh - 70px);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .content-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 102, 255, 0.2);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .stat-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .stat-change.positive {
+            background: rgba(0, 200, 83, 0.15);
+            color: var(--success);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 20px;
+            height: 350px;
+        }
+
+        .sites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 24px;
+        }
+
+        .site-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .site-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .site-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 40px rgba(0, 102, 255, 0.25);
+        }
+
+        .site-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .site-name {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .site-location {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge.success {
+            background: rgba(0, 200, 83, 0.2);
+            color: var(--success);
+        }
+
+        .site-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .site-stat {
+            text-align: center;
+        }
+
+        .site-stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .site-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 0.8s ease;
+        }
+
+        .activity-feed {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            padding: 16px;
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .activity-site {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .activity-time {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .activity-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .menu-toggle {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content { padding: 20px; }
+            .page-title { font-size: 2rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .sites-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+
+    <!-- Top Header -->
+    <header class="top-header">
+        <div class="menu-toggle" onclick="toggleSidebar()">☰</div>
+        
+        <div class="logo-section">
+            <div class="logo-icon">🫀</div>
+            <div class="logo-text">
+                <h1>Cardio AI</h1>
+                <p>BETA TESTING PLATFORM</p>
+            </div>
+        </div>
+
+        <div class="header-spacer"></div>
+
+        <div class="user-section">
+            <div class="live-indicator">
+                <span class="live-dot"></span>
+                <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">LIVE</span>
+                <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;" id="liveTime">--:--:--</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-section">
+            <div class="section-title">Overview</div>
+            <div class="menu-item active" data-section="dashboard">
+                <span class="menu-icon">🏠</span>
+                <span class="menu-label">Dashboard</span>
+            </div>
+            <div class="menu-item" data-section="network-status">
+                <span class="menu-icon">🌐</span>
+                <span class="menu-label">Network Status</span>
+                <span class="menu-badge success">Active</span>
+            </div>
+            <div class="menu-item" data-section="analytics">
+                <span class="menu-icon">📊</span>
+                <span class="menu-label">Analytics</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-title">Beta Sites</div>
+            <div class="menu-item" data-section="all-sites">
+                <span class="menu-icon">🏥</span>
+                <span class="menu-label">All Sites</span>
+                <span class="menu-badge info">10</span>
+            </div>
+            <div class="menu-item" data-section="site-comparison">
+                <span class="menu-icon">⚖️</span>
+                <span class="menu-label">Site Comparison</span>
+            </div>
+            <div class="menu-item" data-section="performance-metrics">
+                <span class="menu-icon">📈</span>
+                <span class="menu-label">Performance Metrics</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-title">Testing Modules</div>
+            <div class="menu-item expandable" onclick="toggleSubmenu(this)">
+                <span class="menu-icon">🤖</span>
+                <span class="menu-label">CardioAI Platform</span>
+                <span class="menu-badge">7</span>
+                <span class="expand-arrow">▶</span>
+            </div>
+            <div class="submenu">
+                <div class="submenu-item" data-section="ecg-agent">ECG Agent</div>
+                <div class="submenu-item" data-section="echo-agent">Echo Agent</div>
+                <div class="submenu-item" data-section="lab-agent">Lab Agent</div>
+                <div class="submenu-item" data-section="risk-agent">Risk Agent</div>
+                <div class="submenu-item" data-section="diagnostic-agent">Diagnostic Agent</div>
+                <div class="submenu-item" data-section="treatment-agent">Treatment Agent</div>
+                <div class="submenu-item" data-section="prognosis-agent">Prognosis Agent</div>
+            </div>
+
+            <div class="menu-item expandable" onclick="toggleSubmenu(this)">
+                <span class="menu-icon">🎯</span>
+                <span class="menu-label">Risk Calculators</span>
+                <span class="menu-badge">5</span>
+                <span class="expand-arrow">▶</span>
+            </div>
+            <div class="submenu">
+                <div class="submenu-item" data-section="ami-calculator">AMI Calculator</div>
+                <div class="submenu-item" data-section="stroke-calculator">Stroke Risk</div>
+                <div class="submenu-item" data-section="hf-calculator">Heart Failure</div>
+                <div class="submenu-item" data-section="scd-calculator">SCD Calculator</div>
+                <div class="submenu-item" data-section="afib-calculator">AFib Calculator</div>
+            </div>
+
+            <div class="menu-item" data-section="pacs-platform">
+                <span class="menu-icon">🏥</span>
+                <span class="menu-label">PACS/DICOM</span>
+                <span class="menu-badge">6</span>
+            </div>
+
+            <div class="menu-item" data-section="iomt-platform">
+                <span class="menu-icon">📱</span>
+                <span class="menu-label">IoMT Platform</span>
+                <span class="menu-badge">4</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-title">Testing & QA</div>
+            <div class="menu-item" data-section="test-cases">
+                <span class="menu-icon">✅</span>
+                <span class="menu-label">Test Cases</span>
+                <span class="menu-badge info">1,247</span>
+            </div>
+            <div class="menu-item" data-section="bug-tracker">
+                <span class="menu-icon">🐛</span>
+                <span class="menu-label">Bug Tracker</span>
+                <span class="menu-badge warning">23</span>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="section-title">Monitoring</div>
+            <div class="menu-item" data-section="live-feed">
+                <span class="menu-icon">📡</span>
+                <span class="menu-label">Live Activity</span>
+            </div>
+            <div class="menu-item" data-section="system-health">
+                <span class="menu-icon">💚</span>
+                <span class="menu-label">System Health</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- DASHBOARD -->
+        <section class="content-section active" id="dashboard">
+            <div class="page-header">
+                <h1 class="page-title">Live Dashboard</h1>
+                <p class="page-subtitle">Real-time monitoring • Week 8 of 16 • Phase 3: Expanded Testing</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Patients</div>
+                    <div class="stat-value" id="totalPatients">734</div>
+                    <div class="stat-change positive">↑ <span id="patientsChange">89</span> this week</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Test Cases</div>
+                    <div class="stat-value" id="totalTests">1,247</div>
+                    <div class="stat-change positive">↑ <span id="testsChange">156</span> this week</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Bugs</div>
+                    <div class="stat-value" id="activeBugs">23</div>
+                    <div class="stat-change positive">↓ 12 resolved</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Network Uptime</div>
+                    <div class="stat-value" id="networkUptime">96.4%</div>
+                    <div class="stat-change positive">↑ 1.8%</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📈 Test Activity - Last 24 Hours</h2>
+                </div>
+                <div class="chart-container">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ALL SITES -->
+        <section class="content-section" id="all-sites">
+            <div class="page-header">
+                <h1 class="page-title">All Beta Sites</h1>
+                <p class="page-subtitle">10 active sites across the United States</p>
+            </div>
+
+            <div class="sites-grid" id="sitesGrid"></div>
+        </section>
+
+        <!-- LIVE FEED -->
+        <section class="content-section" id="live-feed">
+            <div class="page-header">
+                <h1 class="page-title">Live Activity Feed</h1>
+                <p class="page-subtitle">Real-time updates from all beta sites</p>
+            </div>
+
+            <div class="card">
+                <div class="activity-feed" id="activityFeed"></div>
+            </div>
+        </section>
+
+        <!-- Placeholder sections for other menu items -->
+        <section class="content-section" id="test-cases">
+            <div class="page-header">
+                <h1 class="page-title">Test Cases</h1>
+                <p class="page-subtitle">1,247 test cases across all modules</p>
+            </div>
+            <div class="card">
+                <p style="color: var(--text-secondary); text-align: center; padding: 60px 20px;">
+                    Test cases management interface would be displayed here...
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const sitesData = [
+            { name: 'Cleveland Clinic', location: 'Cleveland, OH', patients: 98, tests: 167, bugs: 3, uptime: 98.2 },
+            { name: 'Mayo Clinic', location: 'Rochester, MN', patients: 87, tests: 152, bugs: 2, uptime: 97.8 },
+            { name: 'Johns Hopkins', location: 'Baltimore, MD', patients: 92, tests: 159, bugs: 4, uptime: 96.5 },
+            { name: 'Mass General', location: 'Boston, MA', patients: 79, tests: 143, bugs: 1, uptime: 99.1 },
+            { name: 'UCSF Medical', location: 'San Francisco, CA', patients: 71, tests: 128, bugs: 2, uptime: 94.7 },
+            { name: 'Cedars-Sinai', location: 'Los Angeles, CA', patients: 68, tests: 121, bugs: 5, uptime: 95.3 },
+            { name: 'NYU Langone', location: 'New York, NY', patients: 84, tests: 147, bugs: 3, uptime: 97.2 },
+            { name: 'Stanford Health', location: 'Palo Alto, CA', patients: 76, tests: 134, bugs: 1, uptime: 98.9 },
+            { name: 'Northwestern Med', location: 'Chicago, IL', patients: 65, tests: 118, bugs: 2, uptime: 93.8 },
+            { name: 'Duke University', location: 'Durham, NC', patients: 73, tests: 131, bugs: 0, uptime: 99.4 }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeChart();
+            renderSitesGrid();
+            startLiveFeed();
+            updateLiveTime();
+            setInterval(updateLiveTime, 1000);
+            setInterval(updateStats, 10000);
+        });
+
+        // Menu navigation
+        document.querySelectorAll('.menu-item[data-section], .submenu-item[data-section]').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const section = this.dataset.section;
+                if (section) navigateToSection(section);
+            });
+        });
+
+        function navigateToSection(sectionId) {
+            document.querySelectorAll('.menu-item, .submenu-item').forEach(item => item.classList.remove('active'));
+            document.querySelector(`[data-section="${sectionId}"]`)?.classList.add('active');
+
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+            const target = document.getElementById(sectionId) || document.getElementById('dashboard');
+            target.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleSubmenu(element) {
+            element.classList.toggle('expanded');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        function updateLiveTime() {
+            document.getElementById('liveTime').textContent = new Date().toLocaleTimeString('en-US', { hour12: false });
+        }
+
+        function updateStats() {
+            sitesData.forEach(site => {
+                if (Math.random() > 0.7) site.patients += 1;
+                if (Math.random() > 0.8) site.tests += Math.floor(Math.random() * 3);
+            });
+            document.getElementById('totalPatients').textContent = sitesData.reduce((sum, s) => sum + s.patients, 0);
+            document.getElementById('totalTests').textContent = sitesData.reduce((sum, s) => sum + s.tests, 0);
+        }
+
+        function renderSitesGrid() {
+            const grid = document.getElementById('sitesGrid');
+            sitesData.forEach(site => {
+                const card = document.createElement('div');
+                card.className = 'site-card';
+                card.innerHTML = `
+                    <div class="site-header">
+                        <div>
+                            <div class="site-name">${site.name}</div>
+                            <div class="site-location">📍 ${site.location}</div>
+                        </div>
+                        <span class="badge success">Active</span>
+                    </div>
+                    <div class="site-stats">
+                        <div class="site-stat">
+                            <div class="site-stat-value">${site.patients}</div>
+                            <div class="site-stat-label">Patients</div>
+                        </div>
+                        <div class="site-stat">
+                            <div class="site-stat-value">${site.tests}</div>
+                            <div class="site-stat-label">Tests</div>
+                        </div>
+                        <div class="site-stat">
+                            <div class="site-stat-value">${site.bugs}</div>
+                            <div class="site-stat-label">Bugs</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 12px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span style="color: var(--text-secondary); font-size: 0.85rem;">Uptime</span>
+                            <span style="font-weight: 700; color: ${site.uptime >= 97 ? 'var(--success)' : 'var(--warning)'}">${site.uptime.toFixed(1)}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${site.uptime}%"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function startLiveFeed() {
+            const feed = document.getElementById('activityFeed');
+            const activities = ['Test completed', 'Bug reported', 'System update', 'Patient enrolled', 'Alert triggered'];
+            
+            setInterval(() => {
+                const activity = activities[Math.floor(Math.random() * activities.length)];
+                const site = sitesData[Math.floor(Math.random() * sitesData.length)];
+                
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+                item.innerHTML = `
+                    <div class="activity-header">
+                        <div><span class="activity-site">${site.name}</span> - ${activity}</div>
+                        <div class="activity-time">${new Date().toLocaleTimeString()}</div>
+                    </div>
+                    <div class="activity-description">Status: Success</div>
+                `;
+                
+                feed.insertBefore(item, feed.firstChild);
+                if (feed.children.length > 15) feed.removeChild(feed.lastChild);
+            }, 5000);
+        }
+
+        function initializeChart() {
+            const ctx = document.getElementById('activityChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 24}, (_, i) => `${23-i}h`),
+                    datasets: [{
+                        label: 'Tests Completed',
+                        data: Array.from({length: 24}, () => Math.floor(Math.random() * 60) + 20),
+                        borderColor: '#0066FF',
+                        backgroundColor: 'rgba(0, 102, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#B4B9D6' } } },
+                    scales: {
+                        y: { ticks: { color: '#6B7199' }, grid: { color: '#1E2442' } },
+                        x: { ticks: { color: '#6B7199' }, grid: { color: '#1E2442' } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
